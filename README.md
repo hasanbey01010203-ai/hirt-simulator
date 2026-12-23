@@ -2,9 +2,9 @@
 
 **Karizma doğuştan, rezillik sonradan.** Yapımcı: Hasan Çiçek
 
-Tarayıcıda çalışan, Türkçe, tek kişilik, üç boyutlu açık dünya mahalle oyunu. Fırtına Mahallesi'nde karakterini oluşturur, esnafla konuşur, laf düellosu yapar, araba modifiye eder, işlerde çalışır ve mahallenin efsanesi olmaya uğraşırsın.
+Tarayıcıda çalışan, Türkçe, tek kişilik, üç boyutlu açık dünya mahalle oyunu. Fırtına Mahallesi'nde karakterini oluşturur, Cihangir Abi’den toptan mal alıp CG motorla taşır, dükkânlara ve pazarda satar, araba modifiye eder, işlerde çalışır ve mahallenin efsanesi olmaya uğraşırsın.
 
-- 15 ana görev, 20 yan görev, 3 farklı son
+- 18 ana görev, 20 yan görev, 3 farklı son
 - Gece gündüz, yağmur ve sis; girilebilen dükkânlar
 - Araba satın alma, modifiye ve sokak yarışı
 - Telefon ve Hırtgram, tavla, okey, langırt, penaltı, halay, bilek güreşi
