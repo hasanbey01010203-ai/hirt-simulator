@@ -6,7 +6,7 @@ OUT=${OUT:-.}
 {
   printf 'window.hirtBasla = function () {\n'
   cat src/[0-9]*.js
-  [ -n "$DEBUG" ] && printf '\nwindow.__d = { GX, KAM, W, H, OY, ARA, IC, NPCS, TRF, SOHBET, DUELLO, MINI, IS, GARAJ, YARIS, TEL, FOTO, GOREV, ANA, YAN, BASARIM, MENU, SINEMA, SES, GUN, KAYIT, GIR, ETK, U, MOD, AYAR, TANE, YARAT, GARD, DUK, EV, OTO, ANLIK, stat, para, tec, adim, FX, HAR, ANIM, INS, H, OLAY, BALON, ARABA, CGM, TIC, TEZ, MALLAR, ALICI, M_, IX, IZ, V3, get D() { return D; } };\n'
+  [ -n "$DEBUG" ] && printf '\nwindow.__d = { ONL, Araba, MODLAR, GX, KAM, W, H, OY, ARA, IC, NPCS, TRF, SOHBET, DUELLO, MINI, IS, GARAJ, YARIS, TEL, FOTO, GOREV, ANA, YAN, BASARIM, MENU, SINEMA, SES, GUN, KAYIT, GIR, ETK, U, MOD, AYAR, TANE, YARAT, GARD, DUK, EV, OTO, ANLIK, stat, para, tec, adim, FX, HAR, ANIM, INS, H, OLAY, BALON, ARABA, CGM, TIC, TEZ, MALLAR, ALICI, M_, IX, IZ, V3, get D() { return D; } };\n'
   printf '\n};\n'
 } > "$OUT/oyun.js"
 {
