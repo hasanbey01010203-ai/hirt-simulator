@@ -25,3 +25,8 @@ const ONL = {
   },
   gunc(dt) { if (!this.s) return; this.s.goster(MOD.ad === 'oyun' || MOD.ad === 'duraklat'); this.s.kare(dt); }
 };
+// oyun içi TL puan mağazası (/site/oyun-magaza.js)
+const dukkanKur = () => { window.KRYZE_DUKKAN = {
+  kayit: () => D, acik: () => MOD.ad === 'oyun' && !IC.ak, yer: () => innerHeight < 560 ? 'right:calc(14px + env(safe-area-inset-right));top:calc(188px + env(safe-area-inset-top))' : 'left:calc(14px + env(safe-area-inset-left));top:calc(46% + 48px)', once: () => { GIR.birak(); for (const k in GIR.t) GIR.t[k] = 0; },
+  bitti(id) { if (id === 'para') ARA.uc('Para cebinde', 'para'); for (const q of D.arb) if (!q.o) { GARAJ.canli(q); D.arSec = D.arb.indexOf(q); say('araba'); ARA.bildir(ARABA[q.id].ad + ' geldi', 'Yakındaki park yerinde seni bekliyor.'); } if (id === 'kgiy') OY.yenile(); SES.cal('basari'); KAYIT.yaz(KAYIT.yuva, 1); },
+}; };
