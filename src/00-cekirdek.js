@@ -9,7 +9,7 @@ const kar = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const
 const TL = n => (n < 0 ? '-' : '') + '₺' + Math.abs(Math.round(n)).toLocaleString('tr-TR'), SAAT = d => String(Math.floor(d / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(d % 60)).padStart(2, '0');
 const kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
-const MOBIL = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches, AZ_HAREKET = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CIHAZ = window.KRYZE_C, MOBIL = CIHAZ ? CIHAZ.cihaz === 'mobil' : matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches, AZ_HAREKET = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const V3 = (x, y, z) => new T.Vector3(x, y, z), COL = (h, g, b) => g === undefined ? new T.Color(h) : new T.Color().setRGB(h, g, b, T.LinearSRGBColorSpace);
 // Olay veriyolu: görev, başarım ve sistemler birbirini buradan duyar
 const OLAY = { d: {}, on(a, f) { (this.d[a] = this.d[a] || []).push(f); }, ver(a, v) { for (const f of this.d[a] || []) try { f(v); } catch (e) { console.error(a, e); } for (const f of this.d['*'] || []) f(a, v); } };
