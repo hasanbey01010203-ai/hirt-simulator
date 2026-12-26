@@ -1,6 +1,6 @@
 // ---------- Meslekler ----------
 const IS = {
-  baslat(id) { if (st('enerji') < 8) return ARA.bildir('Yorgunsun', 'Bu halde çalışırsan tepsi seni taşır.'); MINI.ac('is_' + id, { tur: id }); }, ode(ad, puan, tam, taban, stt) { const o = kis(puan / tam, 0, 1), kz = o >= .5, ks = D.isg['k_' + ad] || 0; D.isg['k_' + ad] = ks + (kz ? 1 : 0); const p = Math.round((taban * o + (kz ? 60 : 0)) * (1 + Math.min(ks, 12) * .06) / 5) * 5; GUN.ilerle(70); stat('enerji', -9, 1); say('is'); say('is_' + ad); OLAY.ver('is', { ad, kz }); MINI.son(kz ? 1 : 0, `Başarı %${Math.round(o * 100)} · yevmiye ${TL(p)}`, { para: p, neden: 'yevmiye', xp: Math.round(14 + o * 30), st: Object.assign({ itibar: kz ? 1.5 : 0 }, stt) }); }
+  baslat(id) { if (st('enerji') < 8) return ARA.bildir('Yorgunsun', 'Bu halde çalışırsan tepsi seni taşır.'); MINI.ac('is_' + id, { tur: id }); }, ode(ad, puan, tam, taban, stt) { const o = kis(puan / tam, 0, 1), kz = o >= .5, ks = D.isg['k_' + ad] || 0; D.isg['k_' + ad] = ks + (kz ? 1 : 0); const p = Math.round((taban * o + (kz ? 60 : 0)) * (1 + Math.min(ks, 12) * .06) / 5) * 5; GUN.ilerle(70); D.uyan = (D.uyan || 0) + 70; stat('enerji', -9, 1); say('is'); say('is_' + ad); OLAY.ver('is', { ad, kz }); MINI.son(kz ? 1 : 0, `Başarı %${Math.round(o * 100)} · yevmiye ${TL(p)}`, { para: p, neden: 'yevmiye', xp: Math.round(14 + o * 30), st: Object.assign({ itibar: kz ? 1.5 : 0 }, stt) }); }
 };
 Object.assign(MINI, {
   o_is_doner(A, k) { // döner kesme: sipariş + gramaj
