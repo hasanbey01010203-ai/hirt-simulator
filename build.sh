@@ -12,7 +12,7 @@ OUT=${OUT:-.}
 {
   cat src/head.html
   cat <<'H'
-<script src="oyun.js"></script>
+<script src="oyun.js?v=7aec1fa"></script>
 <script>
 { // WebGL 2 varsa yeni çizim motoru, yoksa eski cihazlar için WebGL 1 motoru
   let g2 = null; try { g2 = document.createElement('canvas').getContext('webgl2'); const k = g2 && g2.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); } catch (e) {}
