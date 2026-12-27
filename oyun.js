@@ -659,6 +659,106 @@ class Insan {
     const gx = kis(this.bx * .3 + sn(this.t * .7 + this.h) * .08, -.35, .35), gy = kis(this.by * .3, -.2, .2); K[KM.gozL].quaternion.setFromEuler(_e.set(gy, gx, 0)); K[KM.gozR].quaternion.copy(K[KM.gozL].quaternion);
   }
 }
+// Garaj parçaları. Normalize edilmiş biçimler otomobiller arasında ortaktır.
+const ATO_KIT = {
+  cache: new Map(),
+  mal: {},
+  lastik(tip) {
+    if (this.cache.has(tip)) return this.cache.get(tip);
+    const init=tip==='d'?.66:.74, profil=[[-.415,init],[-.489,init+.03],[-.505,.826],[-.496,.886]];
+    // İç ve dış omuzlar, dört su kanalı, bombeli taban ve iki yanak kabartması.
+    for(const x of [-.46,-.42,-.385,-.336,-.286,-.245,-.219,-.17,-.116,-.073,-.047,0,.047,.073,.116,.17,.219,.245,.286,.336,.385,.42,.46]){
+      const d=Math.abs(x),r=1-.048*(d/.46)**2;
+      profil.push([x,r-((d===.245||d===.073)?.038:0)]);
+    }
+    profil.push([.496,.886],[.505,.864],[.512,.858],[.505,.845],[.506,.827],[.501,init+.043],[.46,init]);
+    const g=new T.LatheGeometry(profil.map(([x,r])=>new T.Vector2(r,x)),52);
+    g.rotateZ(-PI/2);
+    this.cache.set(tip,g);
+    return g;
+  },
+  band() {
+    if(this.mal.band)return this.mal.band;
+    const m=AM.rubber.clone();
+    m.onBeforeCompile=s=>{
+      s.vertexShader='varying vec3 tp;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n tp=position;');
+      s.fragmentShader='varying vec3 tp;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float phi=atan(tp.z,tp.y), w=abs(tp.x);
+      float l=phi*9.5492966-w*1.08;
+      float t=abs(fract(l)-.5), px=fwidth(l);
+      float tread=(1.-smoothstep(.038,.041+px,t))*(1.-smoothstep(.3,.92,px))*smoothstep(.135,.38,w)*(1.-smoothstep(.48,.493,w));
+      float groove=1.-smoothstep(.009,.033,min(abs(w-.245),abs(w-.073)));
+      diffuseColor.rgb*=1.51-.89*max(tread,groove);`);
+    };
+    return this.mal.band=m;
+  },
+  // Her profil bir dizi kesitten oluşur. Kanadın orta kısmı daha ince.
+  kanat(kademe) {
+    const key='wing'+kademe;
+    if(this.cache.has(key))return this.cache.get(key);
+    const P=[], F=[], pro=[[-.5,-.005],[-.23,-.019],[.29,-.013],[.49,.001],[.5,.009],[.38,.021],[.04,.028],[-.31,.013]];
+    for(let i=0;i<=32;i++){
+      const u=i/16-1, q=u*u;
+      for(const [a,h] of pro)P.push(.5*u, h+(kademe===1?.029:.046)*q, a*(kademe===1?.184:.274)-.041*q);
+      if(i)for(let j=0;j<8;j++){
+        const a=i*8+j, b=i*8+(j+1)%8;
+        F.push(a-8,a,b,b,b-8,a-8);
+      }
+    }
+    for(let j=1;j<7;j++)F.push(0,j,j+1,256,257+j,256+j);
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(F);g.computeVertexNormals();
+    this.cache.set(key,g);return g;
+  },
+  kapak(){
+    if(!this.end){
+      const a=new T.Shape();
+      a.moveTo(-.164,-.032);a.quadraticCurveTo(-.19,.064,-.118,.105);
+      a.lineTo(.065,.1);a.lineTo(.157,.048);a.lineTo(.122,-.036);a.closePath();
+      this.end=new T.ExtrudeGeometry(a,{depth:.007,bevelThickness:.002,bevelSize:.003,bevelSegments:2,curveSegments:5});
+      this.end.rotateY(PI/2);
+    }
+    return this.end;
+  },
+  cikis(k) {
+    const key='pipe'+k;
+    if(!this.cache.has(key)){
+      const r=[0,.035,.05,.07][k];
+      const p=[[-.13,.63],[-.047,.66],[-.015,.96],[.014,1],[.15,1],[.166,.96],[.168,.86],[.161,.79],[.04,.8]];
+      const g=new T.LatheGeometry(p.map(([z,a])=>new T.Vector2(r*a,z)),28);
+      g.rotateX(-PI/2);this.cache.set(key,g);
+    }
+    return this.cache.get(key);
+  },
+  ekle(car) {
+    const {S,mod}=car;
+    const add=(g,m,x,y,z)=>{
+      const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);
+      mesh.castShadow=mesh.receiveShadow=true;car.gv.add(mesh);return mesh;
+    };
+    if(mod.spoiler){
+      const high=mod.spoiler>1,w=S.W*(high?.89:.81),h=high?.263:.061;
+      const z=-S.Lr+.17,y=S.deck+h;
+      this.mount ||= new T.BoxGeometry();
+      const main=add(this.kanat(mod.spoiler),high?AM.carbon:car.bm,0,y,z);
+      main.scale.x=w;
+      for(const side of [-1,1]){
+        const x=side*w*.32;
+        const a=add(this.mount,AM.trim,x,y-h/2-.009,z);
+        a.scale.set(.023,h+.068,.086);a.rotation.x=-.24;
+        add(this.mount,AM.steel,x,S.deck+.006,z+.023).scale.set(.083,.024,.17);
+        if(high)add(this.kapak(),AM.carbon,side*w*.5,y,z-.04);
+      }
+    }
+    if(mod.egzoz){
+      this.back ||= new T.CircleGeometry(1,28).rotateY(PI);
+      for(const [u,h] of S.ex?.length?S.ex:[[.45,.2]]){
+        const r=[0,.035,.05,.07][mod.egzoz], z=-S.Lr-.015;
+        add(this.cikis(mod.egzoz),AM.chrome,-u,h,z);
+        add(this.back,AM.dark,-u,h,z-.041).scale.setScalar(r*.817);
+      }
+    }
+  }
+};
 // ---------- Arabalar: model, modifiye, sürüş ----------
 const ARABA = { // ad, fiyat, beygir, vites, kg, yol tutuş, dayanıklılık, jant tipi, renk
   serce: { ad: 'Serçe', yil: 1978, fiyat: 14000, bg: 62, kg: 880, tut: .84, day: .75, jant: 'd', r: '#d8b23c', ses: [4, .95, 'cırlak'], acik: 'Mahallenin emektarı. Küçük ama kalbi büyük.' }, poyraz: { ad: 'Poyraz 84', yil: 1984, fiyat: 22000, bg: 85, kg: 1010, tut: .9, day: .7, jant: 'd', r: '#a02a24', ses: [4, 1, 'pütür'], acik: 'Hırtlığa giriş kitabının kapak arabası.' }, simsek: { ad: 'Şimşek 90', yil: 1990, fiyat: 31000, bg: 100, kg: 1030, tut: .95, day: .75, jant: 'a', r: '#e9e6dc', ses: [4, 1.06, 'tok'], acik: 'Beyaz, alçak ve biraz fazla iddialı.' }, kartopu: { ad: 'Kartopu 95', yil: 1995, fiyat: 36000, bg: 95, kg: 1120, tut: .93, day: .85, jant: 'a', r: '#c9ccd0', ses: [4, .98, 'düz'], acik: 'Pazar dönüşü patates taşıyan aile kahramanı.' }, aslan: { ad: 'Aslan 92', yil: 1992, fiyat: 48000, bg: 125, kg: 1080, tut: 1.0, day: .75, jant: 'b', r: '#1c2a4a', ses: [4, .9, 'gür'], acik: 'Kükrüyor ama bazen hıçkırıyor.' }, karinca: { ad: 'Karınca Kamyonet', yil: 1994, fiyat: 34000, bg: 78, kg: 1350, tut: .82, day: .95, jant: 'd', r: '#2f6a4a', ses: [4, .8, 'dizel'], acik: 'Ne yüklersen taşır, ne dersen dinler.' }, toraman: { ad: 'Toraman 2000', yil: 2000, fiyat: 52000, bg: 115, kg: 1420, tut: .92, day: .95, jant: 'a', r: '#6d1f1f', ses: [4, .84, 'tok'], acik: 'Koltuğu bizim salondaki kanepeden rahat.' }, cinar: { ad: 'Çınar Sedan', yil: 2004, fiyat: 78000, bg: 140, kg: 1330, tut: 1.02, day: .95, jant: 'b', r: '#23262b', ses: [4, .92, 'düz'], acik: 'Ağırbaşlı görünür, altında fırtına saklar.' }, kaplan: { ad: 'Kaplan 4x4', yil: 1998, fiyat: 96000, bg: 160, kg: 1780, tut: .95, day: 1, jant: 'c', r: '#4b5a34', ses: [6, .8, 'dizel'], cek: 4, acik: 'Kaldırım mı? O da bir yol sayılır.' }, anadolu: { ad: 'Anadolu Sport', yil: 1975, fiyat: 125000, bg: 170, kg: 960, tut: 1.1, day: .7, jant: 'c', r: '#d2601a', ses: [6, 1.05, 'yırtık'], acik: 'Eski toprak, sivri burun, bitmeyen gurur.' }, dolmus: { ad: 'Fırtına Dolmuş', yil: 1999, fiyat: 88000, bg: 130, kg: 2400, tut: .8, day: .95, jant: 'd', r: '#2f6fb0', ses: [4, .72, 'dizel'], acik: 'Arkaya doğru ilerleyelim beyler!' }, dutdut: { ad: 'Düt Düt', yil: 1967, fiyat: 60000, bg: 34, kg: 620, tut: .85, day: .8, jant: 'd', r: '#7cc3c8', ses: [2, 1.3, 'cırlak'], acik: 'Kornası kendinden büyük.' }, firtina: { ad: 'Fırtına GT', yil: 1996, fiyat: 185000, bg: 230, kg: 1210, tut: 1.18, day: .85, jant: 'c', r: '#b8141c', ses: [6, 1, 'gür'], acik: 'Mahalleden geçince camlar titrer.' }, yildirim: { ad: 'Yıldırım Turbo', yil: 2006, fiyat: 260000, bg: 310, kg: 1290, tut: 1.25, day: .85, jant: 'c', r: '#1747b8', ses: [4, 1.1, 'turbo'], turbo: 1, acik: 'Üfler, tüter, kaçar.' }, reis: { ad: 'Reis V8', yil: 1972, fiyat: 390000, bg: 380, kg: 1560, tut: 1.08, day: .9, jant: 'b', r: '#101012', ses: [8, .78, 'gür'], acik: 'Marşa basınca sokak ayağa kalkar.' } };
@@ -688,10 +788,9 @@ class Araba {
     if (this.S.moto) return this.kurM(); const S = this.S, M = this.mod; while (this.gv.children.length) this.gv.remove(this.gv.children[0]); for (const t of this.tek) t.g.removeFromParent(); this.tek = [];
     this.bm = this.bmal(); this.cm = new T.MeshPhysicalMaterial({ color: ['#26343a', '#10181b', '#050607'][M.cam], roughness: .04, metalness: 0, transparent: true, opacity: [.44, .68, .92][M.cam], envMapIntensity: 1.4 }); this.fm = new T.MeshStandardMaterial({ color: '#f4f0e2', roughness: .2, emissive: '#fff0cc', emissiveIntensity: .05 }); this.sm = new T.MeshStandardMaterial({ color: '#8c0f0f', roughness: .25, emissive: '#ff1a10', emissiveIntensity: .05 }); this.am = AM.amber.clone(); this.am.emissive = COL('#ff8a10'); this.am.emissiveIntensity = 0; this.st = AM.steel; const ozel = { paint: this.bm, glass: this.cm, light_head: this.fm, light_tail: this.sm, light_amber: this.am, stripe: AM.trim };
     for (const [m, g] of AR.parca('dc_' + (this.A.sekil || this.id))) { const o = new T.Mesh(g, ozel[m] || AM[m] || AM.trim); o.castShadow = m !== 'glass' && m !== 'lens'; o.receiveShadow = true; if (m === 'glass' || m === 'lens') o.renderOrder = 3; this.gv.add(o); }
-    const jp = AR.parca('dr_' + M.jant), gen = S.W * .11; for (let i = 0; i < 4; i++) { const w = new T.Group(), ic = new T.Group(); w.add(ic); const sol = i % 2 === 0 ? 1 : -1; for (const [m, g] of jp) { const o = new T.Mesh(g, AM[m] || AM.trim); o.castShadow = true; ic.add(o); } ic.scale.set(sol * S.r * (M.alcak > 1 ? 1 : .92), S.r, S.r); w.position.set(sol * (S.W / 2 - .10), S.r, i < 2 ? S.wb / 2 : -S.wb / 2); this.g.add(w); this.tek.push({ g: w, ic, sol, x: w.position.x, z: w.position.z }); }
+    const jp = AR.parca('dr_' + M.jant), gen = S.W * .11; for (let i = 0; i < 4; i++) { const w = new T.Group(), ic = new T.Group(); w.add(ic); const sol = i % 2 === 0 ? 1 : -1; for (const [m, g] of jp) { const o = m === 'rubber' && !this.npc ? new T.Mesh(ATO_KIT.lastik(M.jant), ATO_KIT.band()) : new T.Mesh(g, AM[m] || AM.trim); o.castShadow = true; ic.add(o); } ic.scale.set(sol * S.r * (M.alcak > 1 ? 1 : .92), S.r, S.r); w.position.set(sol * (S.W / 2 - .10), S.r, i < 2 ? S.wb / 2 : -S.wb / 2); this.g.add(w); this.tek.push({ g: w, ic, sol, x: w.position.x, z: w.position.z }); }
     const D = new Yapi(); D.cer(0, 0, 0, -1, 0); D.cer(0, 0, 0, 1, 0); // yerel eksen
-    if (M.spoiler) { const y = S.deck + (M.spoiler > 1 ? .26 : .06), z = -S.Lr + .16; const o = new T.Mesh(new T.BoxGeometry(S.W * .84, .03, M.spoiler > 1 ? .26 : .16), M.spoiler > 1 ? AM.carbon || AM.trim : this.bm); o.position.set(0, y, z); o.rotation.x = .14; o.castShadow = true; this.gv.add(o); for (const q of [-1, 1]) { const a = new T.Mesh(new T.BoxGeometry(.03, y - S.deck + .06, .1), AM.trim); a.position.set(q * S.W * .3, (y + S.deck) / 2 - .02, z); this.gv.add(a); } }
-    if (M.egzoz) for (const [u, h] of (S.ex && S.ex.length ? S.ex : [[.45, .2]])) { const r = [0, .035, .05, .07][M.egzoz], o = new T.Mesh(new T.CylinderGeometry(r, r, .3, 16, 1, true), AM.chrome); o.material.side = T.DoubleSide; o.rotation.x = PI / 2; o.position.set(-u, h, -S.Lr - .02); this.gv.add(o); const k = new T.Mesh(new T.CircleGeometry(r * .92, 16), AM.dark); k.rotation.y = PI; k.position.set(-u, h, -S.Lr + .02); this.gv.add(k); }
+    ATO_KIT.ekle(this);
     if (M.yazi) { const t = AR.yaziTex(M.yazi), o = new T.Mesh(new T.PlaneGeometry(S.W * .72, S.W * .068), new T.MeshBasicMaterial({ map: t, transparent: true, side: T.DoubleSide, depthWrite: false, fog: true })); const a = S.ws; o.position.set(0, S.z - .115, a[1] + .05 + .02); o.rotation.x = -.75; o.renderOrder = 4; this.gv.add(o); const ray = new T.Raycaster(V3(0, S.z - .13, S.Lf + 2), V3(0, 0, -1)); this.g.updateMatrixWorld(true); }
     const pl = AR.yaziTex(this.plaka || (this.plaka = '34 ' + sec(['HRT', 'RCN', 'KRZ', 'FRT', 'TSB', 'HVL', 'DYI', 'ABK']) + ' ' + (10 + Math.floor(Math.random() * 989))), 512, 112, '#f3f3ee', '#111', '700 88px "Oswald","Arial Narrow",sans-serif'), pm = new T.MeshStandardMaterial({ map: pl, roughness: .5 }); for (const [q, i] of [[1, 0], [-1, 1]]) { const o = new T.Mesh(new T.PlaneGeometry(.5, .11), pm); o.position.set(0, S.pz[i], q > 0 ? S.Lf + .035 : -S.Lr - .035); if (q < 0) o.rotation.y = PI; this.gv.add(o); }
     if (M.neon) { const o = this.no = new T.Mesh(new T.PlaneGeometry(S.W * 2.1, (S.Lf + S.Lr) * 1.3), new T.MeshBasicMaterial({ map: MAL.yerisik.map, color: M.neon, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: .75, fog: false })); o.rotation.x = -PI / 2; o.position.y = .03; this.g.add(o); } else if (this.no) { this.no.removeFromParent(); this.no = null; }
